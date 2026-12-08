@@ -87,6 +87,36 @@ jobs:
 
 See the [`deploy` action docs](deploy/README.md) for the full picture.
 
+## Pinning to a commit SHA
+
+`@v1` follows every `v1.x.y` release and is the default we recommend. If your
+policy asks for actions pinned to an exact commit, pin the commit of a release
+tag and keep the version in a comment:
+
+```yaml
+- uses: pushed-cloud/pushed-actions/deploy@<40-character-sha> # v1.4.2
+```
+
+Release tags are annotated; the commit is the `^{}` line:
+
+```bash
+git ls-remote https://github.com/pushed-cloud/pushed-actions 'refs/tags/v1.4.2^{}'
+# or: gh api repos/pushed-cloud/pushed-actions/commits/v1.4.2 --jq .sha
+```
+
+All four actions share one SHA per release. A pinned SHA doesn't pick up fixes, so
+let Dependabot bump it (and the `# v1.x.y` comment) with a `github-actions` entry in
+`.github/dependabot.yml`:
+
+```yaml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+```
+
 ## Environment Model
 
 **Named environments** — created by you in the portal:

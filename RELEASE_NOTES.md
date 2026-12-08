@@ -5,6 +5,11 @@ What changed in the pushed-cloud/pushed-actions GitHub Actions (`deploy`, `promo
 https://base-docs.norce.tech/releases. Pin `@v1` to follow compatible releases, or an
 exact `vX.Y.Z`.
 
+## v1.4.3 — 2026-12-08
+
+### Docs
+- **Pinning to a commit.** The README now explains how to pin the actions to the commit of a release instead of `@v1`, how to look up that commit for a release tag, and how to let Dependabot keep it current. `@v1` stays the recommended reference; nothing changes for workflows that use it.
+
 ## v1.4.2 — 2026-11-17
 
 ### deploy
