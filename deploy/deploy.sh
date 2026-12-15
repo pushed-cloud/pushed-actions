@@ -501,7 +501,7 @@ elif [ -n "$FORCE_HTTPS" ] && [ "$FORCE_HTTPS" != "true" ] && [ "$FORCE_HTTPS" !
   # A warning, not an error: config.yaml is already in use by partners and a
   # deploy must not start failing on a value that was previously ignored. But
   # ignoring it in silence is what makes this hard to debug.
-  echo "::warning::force_https in ${CONFIG_FILE} must be true or false, got: '${FORCE_HTTPS}'. Ignoring it and keeping the current portal setting."
+  echo "::warning::force_https in ${CONFIG_FILE} must be true or false, got: '${FORCE_HTTPS}'. Ignoring it: the environment keeps its current setting (true if this deploy creates it)."
   FORCE_HTTPS=""
 fi
 if [ "$FORCE_HTTPS" = "true" ]; then

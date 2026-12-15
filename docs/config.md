@@ -35,7 +35,7 @@ environments:
     replicas: 2
     healthCheckPath: /api/health
     startupGracePeriod: 90
-    force_https: true                # default false — 301 plain HTTP to HTTPS
+    force_https: true                # default true for new environments — 301 plain HTTP to HTTPS
     resources:
       requests: { cpu: 500m,  memory: 1.5Gi }
       limits:   { cpu: 2000m, memory: 3Gi }
@@ -84,7 +84,7 @@ environments:
 | `healthCheckPath` | HTTP readiness probe path. Omit to use a TCP port check (safe for auth-protected apps). |
 | `startupGracePeriod` | Seconds to wait before failing the startup probe (default `300`, range `10–900`). Increase for slow-start apps. |
 | `is_private` | `true` hides the environment from the public internet — no public endpoint, no DNS. `false` makes it public again on the next deploy, even if *Internal only* was switched on in the portal. Leave the key out to keep the portal setting. See [Internal-Only Deployments](#internal-only-deployments). |
-| `force_https` | `true` answers plain HTTP with a 301 to the HTTPS URL. Default `false`, which serves both. See [Forcing HTTPS](#forcing-https). |
+| `force_https` | `true` answers plain HTTP with a 301 to the HTTPS URL. Default `true` for newly created environments; existing environments keep their current setting. Opt out with `force_https: false` or the portal Settings toggle (required behind Cloudflare Flexible SSL; note `NorceTech/base-actions`, frozen at `v1.2.0`, ignores `force_https: false` in the config file). See [Forcing HTTPS](#forcing-https). |
 | `resources.requests` / `resources.limits` | CPU and memory reservations. |
 | `autoscaling` | Autoscaling rules — see [docs/scaling.md](scaling.md). |
 | `env` | List of `{ name, value }` environment variables. Values are always stringified — `value: 3000` and `value: '3000'` behave identically. |
@@ -148,25 +148,31 @@ A value in config.yaml is sent on every deploy and wins over the portal: `is_pri
 
 ## Forcing HTTPS
 
-By default an environment answers on both HTTP and HTTPS. A visitor who types the
-bare domain therefore stays on plain HTTP until your app redirects them — if it
-does at all.
+Newly created environments default to `force_https: true`: the platform answers
+port 80 with a `301` redirect to the same URL over HTTPS. Existing environments
+keep their current setting — nothing changes on them until you opt in or out.
 
-Set `force_https: true` to have the platform answer port 80 with a `301` to the
-same URL over HTTPS:
+To opt out (or turn the redirect on for an older environment), toggle **Force
+HTTPS** in the portal under **Settings → Environments** (also available when
+creating an app or environment), or set `force_https` in `.pushed/config.yaml`:
 
 ```yaml
 environments:
   prod:
-    force_https: true
+    force_https: false
 ```
+
+(`NorceTech/base-actions`, frozen at `v1.2.0`, ignores `force_https: false` in
+the config file — with it, use the workflow input below, turn off **Force
+HTTPS** when creating the environment in the portal, or move to
+`pushed-cloud/pushed-actions`.)
 
 It can also be set per run from the workflow, which overrides the config file:
 
 ```yaml
 - uses: pushed-cloud/pushed-actions/deploy@v1
   with:
-    force_https: 'true'
+    force_https: 'false'
 ```
 
 The order is: the workflow input first, then `force_https` in `.pushed/config.yaml`,
@@ -181,9 +187,13 @@ skipped with a warning in the job log.
 Certificate renewals are unaffected: the ACME challenge is served on its own
 exact path, which takes precedence over the redirect.
 
-**Do not enable this if your domain sits behind Cloudflare in "Flexible" SSL
-mode.** In that mode Cloudflare fetches your origin over plain HTTP, so it would
-receive the redirect, send the visitor to HTTPS, fetch the origin over HTTP
-again, and loop. Cloudflare's "Full" and "Full (strict)" modes are unaffected —
-and `Full (strict)` is the correct setting, since the platform serves a valid
-certificate on the origin.
+**Opt out if your domain sits behind Cloudflare in "Flexible" SSL mode.** In
+that mode Cloudflare fetches your origin over plain HTTP, so it receives the
+redirect, sends the visitor to HTTPS, fetches the origin over HTTP again, and
+loops. Either switch Cloudflare to **Full (strict)** — recommended, since the
+platform serves a valid certificate on the origin — or opt out with
+`force_https: false` (or the **Force HTTPS** toggle in Settings) before routing
+traffic through Flexible SSL. Note that `NorceTech/base-actions` (frozen at
+`v1.2.0`) ignores `force_https: false` in the config file — with it, use the
+workflow input `force_https: 'false'`, turn off **Force HTTPS** when creating
+the environment in the portal, or move to `pushed-cloud/pushed-actions`.

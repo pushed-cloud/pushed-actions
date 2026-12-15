@@ -5,6 +5,11 @@ What changed in the pushed-cloud/pushed-actions GitHub Actions (`deploy`, `promo
 https://base-docs.norce.tech/releases. Pin `@v1` to follow compatible releases, or an
 exact `vX.Y.Z`.
 
+## v1.4.4 — 2026-12-15
+
+### deploy
+- **New environments redirect HTTP to HTTPS by default.** An environment that a deploy creates now starts with `force_https: true`: plain HTTP gets a `301` to the same URL over HTTPS. Environments that already exist keep their current setting. The action's input description, its warning for an invalid `force_https` value and the configuration docs now say so. **If your domain sits behind Cloudflare in "Flexible" SSL mode**, set `force_https: false` in `.pushed/config.yaml` (or switch Cloudflare to "Full (strict)") before the first deploy of a new environment, or the redirect loops. With `NorceTech/base-actions`, which ignores `force_https: false` in the config file, use the workflow input `force_https: 'false'` instead.
+
 ## v1.4.3 — 2026-12-08
 
 ### Docs

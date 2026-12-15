@@ -61,9 +61,11 @@ inputs:
       Precedence is: this input, then force_https in .pushed/config.yaml, then the
       current portal setting. So omitting it does NOT mean "leave things alone"
       if config.yaml sets force_https — that value still applies. Omit it here
-      and from config.yaml to keep whatever the portal already has.
-      Note: leave this off if the domain sits behind Cloudflare in "Flexible" SSL
-      mode — Cloudflare fetches the origin over HTTP, so the redirect would loop.
+      and from config.yaml to keep the environment's current setting (`true` for
+      an environment created by this deploy).
+      Note: set this to "false" (or `force_https: false` in config.yaml) if the
+      domain sits behind Cloudflare in "Flexible" SSL mode — Cloudflare fetches
+      the origin over HTTP, so the redirect would loop.
     required: false
 
 outputs:
